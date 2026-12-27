@@ -63,4 +63,5 @@ async def clean_outfit(uid: str):
             return Response(content="Image fetch failed", status_code=res.status_code)
 
         # Outfit card ke liye exact box
-        clean_bytes = clean_and_add_brand(res.content, (0.35, 0.575, 0
+        clean_bytes = clean_and_add_brand(res.content, (0.35, 0.575, 0.65, 0.625), radius=5)
+        return Response(content=clean_bytes, media_type="image/png")
