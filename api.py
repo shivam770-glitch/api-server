@@ -7,7 +7,7 @@ app = FastAPI()
 TARGET_API = "https://apis.hsdevs.pro"
 BRAND_TEXT = "Croxy Corp"
 
-def clean_and_add_brand(img_bytes: bytes, box_ratios: tuple) -> bytes:
+def clean_and_add_brand(img_bytes: bytes, box_ratios: tuple, radius: int = 5) -> bytes:
     nparr = np.frombuffer(img_bytes, np.uint8)
     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
     if img is None:
@@ -21,7 +21,7 @@ def clean_and_add_brand(img_bytes: bytes, box_ratios: tuple) -> bytes:
     # 1. Purana watermark aur uski shadow poori tarah clean karein
     mask = np.zeros((h, w), dtype=np.uint8)
     mask[y1:y2, x1:x2] = 255
-    cleaned = cv2.inpaint(img, mask, inpaintRadius=5, flags=cv2.INPAINT_TELEA)
+    cleaned = cv2.inpaint(img, mask, inpaintRadius=radius, flags=cv2.INPAINT_TELEA)
 
     # 2. Usi exact jagah par "Croxy Corp" likhein
     font = cv2.FONT_HERSHEY_DUPLEX
@@ -51,8 +51,8 @@ async def clean_profile(uid: str):
         if res.status_code != 200:
             return Response(content="Image fetch failed", status_code=res.status_code)
 
-        # Profile banner ke liye updated box
-        clean_bytes = clean_and_add_brand(res.content, (0.46, 0.37, 0.74, 0.63))
+        # Profile banner ke liye wider box + smooth radius
+        clean_bytes = clean_and_add_brand(res.content, (0.44, 0.34, 0.78, 0.68), radius=7)
         return Response(content=clean_bytes, media_type="image/png")
 
 @app.get("/outfit")
@@ -63,5 +63,4 @@ async def clean_outfit(uid: str):
             return Response(content="Image fetch failed", status_code=res.status_code)
 
         # Outfit card ke liye exact box
-        clean_bytes = clean_and_add_brand(res.content, (0.35, 0.575, 0.65, 0.625))
-        return Response(content=clean_bytes, media_type="image/png")
+        clean_bytes = clean_and_add_brand(res.content, (0.35, 0.575, 0
