@@ -18,12 +18,12 @@ def clean_and_add_brand(img_bytes: bytes, box_ratios: tuple) -> bytes:
     x1, y1 = int(w * x1_r), int(h * y1_r)
     x2, y2 = int(w * x2_r), int(h * y2_r)
 
-    # 1. Poori patli strip ko inpaint karein taaki text aur uski black shadow dono 100% hat jayein
+    # 1. Purana watermark aur uski shadow poori tarah clean karein
     mask = np.zeros((h, w), dtype=np.uint8)
     mask[y1:y2, x1:x2] = 255
     cleaned = cv2.inpaint(img, mask, inpaintRadius=5, flags=cv2.INPAINT_TELEA)
 
-    # 2. Usi exact jagah par sirf "Croxy Corp" likhein
+    # 2. Usi exact jagah par "Croxy Corp" likhein
     font = cv2.FONT_HERSHEY_DUPLEX
     font_scale = max(0.55, w / 1100.0)
     thickness = max(1, int(font_scale * 2))
@@ -51,8 +51,8 @@ async def clean_profile(uid: str):
         if res.status_code != 200:
             return Response(content="Image fetch failed", status_code=res.status_code)
 
-        # Profile banner par patli strip
-        clean_bytes = clean_and_add_brand(res.content, (0.48, 0.44, 0.72, 0.56))
+        # Profile banner ke liye updated box
+        clean_bytes = clean_and_add_brand(res.content, (0.46, 0.37, 0.74, 0.63))
         return Response(content=clean_bytes, media_type="image/png")
 
 @app.get("/outfit")
@@ -62,6 +62,6 @@ async def clean_outfit(uid: str):
         if res.status_code != 200:
             return Response(content="Image fetch failed", status_code=res.status_code)
 
-        # Outfit card par exact patli strip (shadow ke saath poora clean)
+        # Outfit card ke liye exact box
         clean_bytes = clean_and_add_brand(res.content, (0.35, 0.575, 0.65, 0.625))
         return Response(content=clean_bytes, media_type="image/png")
